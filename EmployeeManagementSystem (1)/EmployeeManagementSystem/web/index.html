@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home - Employee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <h2>Employee Management System</h2>
+    <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="add.html" >Add Employee</a>
+        <a href="view.html" >View All Employees</a>
+        <a href="search.html" >Search by ID</a>
+    </nav>
+</aside>
+    <main class="content">
+        <h1>Welcome</h1>
+        <p class="subtitle">Manage your company's employee records in one place.</p>
+
+        <p class="total-box">Employees on record: <b id="total">-</b></p>
+
+        <div class="home-links">
+            <a href="add.html"><strong>Add Employee</strong><span>Create a new employee record.</span></a>
+            <a href="view.html"><strong>View All Employees</strong><span>See the full list. Edit or delete from there.</span></a>
+            <a href="search.html"><strong>Search by ID</strong><span>Find one employee quickly.</span></a>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Ask Java for all employees and show how many there are
+        getData("/api/employees")
+            .then(list => { document.getElementById("total").textContent = list.length; })
+            .catch(() => { document.getElementById("total").textContent = "server not reachable"; });
+    </script>
+</body>
+</html>

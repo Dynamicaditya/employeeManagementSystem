@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search Employee - Employee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <h2>Employee Management System</h2>
+    <nav>
+        <a href="index.html" >Home</a>
+        <a href="add.html" >Add Employee</a>
+        <a href="view.html" >View All Employees</a>
+        <a href="search.html" class="active">Search by ID</a>
+    </nav>
+</aside>
+    <main class="content">
+        <h1>Search Employee</h1>
+        <p class="subtitle">Enter an Employee ID to see their details.</p>
+
+        <div id="message" class="message"></div>
+
+        <form id="searchForm" class="search-row">
+            <input type="number" id="searchId" min="1" placeholder="Employee ID, e.g. 1" required>
+            <button type="submit" class="btn">Search</button>
+        </form>
+
+        <div id="result" class="card" style="display:none; max-width:760px;"></div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById("searchForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+            const id = document.getElementById("searchId").value;
+            const box = document.getElementById("result");
+            box.style.display = "none";
+            document.getElementById("message").className = "message";
+
+            try {
+                const result = await getData("/api/employee?id=" + id);
+                if (!result.success) {
+                    showMessage(result.message, false);
+                    return;
+                }
+                const e = result.employee;
+                box.innerHTML = `
+                    <dl class="detail-list">
+                        <dt>Employee ID</dt><dd>${e.empId}</dd>
+                        <dt>Name</dt><dd>${safe(e.empName)}</dd>
+                        <dt>Email</dt><dd>${safe(e.email)}</dd>
+                        <dt>Phone</dt><dd>${safe(e.phone)}</dd>
+                        <dt>Gender</dt><dd>${safe(e.gender)}</dd>
+                        <dt>Department</dt><dd>${safe(e.department)}</dd>
+                        <dt>Designation</dt><dd>${safe(e.designation)}</dd>
+                        <dt>Salary</dt><dd>${formatSalary(e.salary)}</dd>
+                        <dt>Joining Date</dt><dd>${e.joiningDate}</dd>
+                    </dl>
+                    <p style="margin:20px 0 0"><a class="btn btn-edit" href="update.html?id=${e.empId}">Edit this employee</a></p>`;
+                box.style.display = "block";
+            } catch (error) {
+                showMessage("Could not reach the Java server. Is it running?", false);
+            }
+        });
+    </script>
+</body>
+</html>

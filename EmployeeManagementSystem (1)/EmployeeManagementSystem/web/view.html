@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All Employees - Employee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <h2>Employee Management System</h2>
+    <nav>
+        <a href="index.html" >Home</a>
+        <a href="add.html" >Add Employee</a>
+        <a href="view.html" class="active">View All Employees</a>
+        <a href="search.html" >Search by ID</a>
+    </nav>
+</aside>
+    <main class="content">
+        <h1>All Employees</h1>
+        <p class="subtitle">Use Edit to change details or Delete to remove an employee.</p>
+
+        <div id="message" class="message"></div>
+
+        <div class="card table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Gender</th>
+                        <th>Department</th><th>Designation</th><th>Salary</th><th>Joining Date</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Load all employees from Java and draw the table rows
+        async function loadEmployees() {
+            const body = document.getElementById("tableBody");
+            try {
+                const list = await getData("/api/employees");
+                if (list.length === 0) {
+                    body.innerHTML = '<tr><td colspan="10" class="empty">No employees yet. Add one from the "Add Employee" page.</td></tr>';
+                    return;
+                }
+                body.innerHTML = list.map(e => `
+                    <tr>
+                        <td>${e.empId}</td>
+                        <td>${safe(e.empName)}</td>
+                        <td>${safe(e.email)}</td>
+                        <td>${safe(e.phone)}</td>
+                        <td>${safe(e.gender)}</td>
+                        <td>${safe(e.department)}</td>
+                        <td>${safe(e.designation)}</td>
+                        <td>${formatSalary(e.salary)}</td>
+                        <td>${e.joiningDate}</td>
+                        <td class="actions">
+                            <a class="btn btn-edit" href="update.html?id=${e.empId}">Edit</a>
+                            <button class="btn btn-delete" onclick="removeEmployee(${e.empId})">Delete</button>
+                        </td>
+                    </tr>`).join("");
+            } catch (error) {
+                showMessage("Could not load employees. Is the Java server running?", false);
+            }
+        }
+
+        // Delete one employee (after asking for confirmation)
+        async function removeEmployee(id) {
+            if (!confirm("Delete employee with ID " + id + "?")) { return; }
+            const result = await postData("/api/employee/delete", { id: id });
+            showMessage(result.message, result.success);
+            loadEmployees();                               // refresh the table
+        }
+
+        loadEmployees();
+    </script>
+</body>
+</html>

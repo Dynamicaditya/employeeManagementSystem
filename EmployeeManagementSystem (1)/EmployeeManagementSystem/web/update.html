@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Update Employee - Employee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <h2>Employee Management System</h2>
+    <nav>
+        <a href="index.html" >Home</a>
+        <a href="add.html" >Add Employee</a>
+        <a href="view.html" class="active">View All Employees</a>
+        <a href="search.html" >Search by ID</a>
+    </nav>
+</aside>
+    <main class="content">
+        <h1>Update Employee</h1>
+        <p class="subtitle">Editing employee ID: <b id="idLabel"></b></p>
+
+        <div id="message" class="message"></div>
+
+        <div class="card">
+            <form id="employeeForm" class="form-grid">
+                <div class="form-actions">
+                    <button type="submit" class="btn">Update Employee</button>
+                    <a href="view.html" class="btn" style="background:#6b7587">Back to list</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById("employeeForm").insertAdjacentHTML("afterbegin", employeeFields());
+
+        // The ID comes from the page address, e.g. update.html?id=3
+        const id = new URLSearchParams(window.location.search).get("id");
+        document.getElementById("idLabel").textContent = id;
+
+        // Step 1: load the current details from Java and fill the form
+        getData("/api/employee?id=" + id).then(result => {
+            if (result.success) { fillForm(result.employee); }
+            else { showMessage(result.message, false); }
+        }).catch(() => showMessage("Could not load employee. Is the Java server running?", false));
+
+        // Step 2: when saved, send the new details to Java (/api/employee/update)
+        document.getElementById("employeeForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+            const data = readForm("employeeForm");
+            data.id = id;
+            const result = await postData("/api/employee/update", data);
+            showMessage(result.message, result.success);
+        });
+    </script>
+</body>
+</html>

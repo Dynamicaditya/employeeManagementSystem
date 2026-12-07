@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Employee - Employee Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+    <h2>Employee Management System</h2>
+    <nav>
+        <a href="index.html" >Home</a>
+        <a href="add.html" class="active">Add Employee</a>
+        <a href="view.html" >View All Employees</a>
+        <a href="search.html" >Search by ID</a>
+    </nav>
+</aside>
+    <main class="content">
+        <h1>Add Employee</h1>
+        <p class="subtitle">Fill in the details below and save.</p>
+
+        <div id="message" class="message"></div>
+
+        <div class="card">
+            <form id="employeeForm" class="form-grid">
+                <!-- The input fields are created by employeeFields() in js/app.js -->
+                <div class="form-actions">
+                    <button type="submit" class="btn">Save Employee</button>
+                    <button type="reset" class="btn" style="background:#6b7587">Clear</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Put the common input fields at the top of the form
+        document.getElementById("employeeForm").insertAdjacentHTML("afterbegin", employeeFields());
+
+        // When the form is submitted, send the data to Java (/api/employee/add)
+        document.getElementById("employeeForm").addEventListener("submit", async function (event) {
+            event.preventDefault();                       // stop the normal page reload
+            const result = await postData("/api/employee/add", readForm("employeeForm"));
+            showMessage(result.message, result.success);
+            if (result.success) { this.reset(); }
+        });
+    </script>
+</body>
+</html>
